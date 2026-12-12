@@ -1,0 +1,90 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidVideoProject(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+        data.script is string && data.script.size() >= 1 && data.script.size() <= 10000 &&
+        data.aspectRatio in ['LANDSCAPE_16_9', 'PORTRAIT_9_16'] &&
+        data.visualStyle is string && data.visualStyle.size() >= 1 && data.visualStyle.size() <= 40 &&
+        data.avatarId is string && data.avatarId.size() >= 1 && data.avatarId.size() <= 64 &&
+        data.avatarLayout in ['PIP_CORNER', 'SPLIT_SCREEN', 'HOST_FOCUS', 'HIDDEN'] &&
+        data.voiceName is string && data.voiceName.size() >= 1 && data.voiceName.size() <= 40 &&
+        data.voiceEngine in ['GEMINI_AI', 'DEVICE_TTS'] &&
+        data.voiceEmotion is string && data.voiceEmotion.size() >= 1 && data.voiceEmotion.size() <= 40 &&
+        data.voiceSpeed is number && data.voiceSpeed >= 0.5 && data.voiceSpeed <= 2.0 &&
+        data.voicePitch is number && data.voicePitch >= 0.5 && data.voicePitch <= 2.0 &&
+        data.scenes is list && data.scenes.size() <= 20 &&
+        (data.scenes.size() == 0 || data.scenes[0] is map) &&
+        data.status in ['DRAFT', 'GENERATING', 'READY'] &&
+        (!('youtubeDescription' in data) || (data.youtubeDescription is string && data.youtubeDescription.size() <= 2000)) &&
+        (!('youtubeTags' in data) || (data.youtubeTags is list && data.youtubeTags.size() <= 15 && (data.youtubeTags.size() == 0 || data.youtubeTags[0] is string))) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/projects/{projectId} {
+      allow get: if isOwner(userId) && isValidId(projectId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(projectId) &&
+        incoming().keys().hasAll([
+          'userId', 'title', 'script', 'aspectRatio', 'visualStyle',
+          'avatarId', 'avatarLayout', 'voiceName', 'voiceEngine',
+          'voiceEmotion', 'voiceSpeed', 'voicePitch', 'scenes',
+          'status', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'title', 'script', 'aspectRatio', 'visualStyle',
+          'avatarId', 'avatarLayout', 'voiceName', 'voiceEngine',
+          'voiceEmotion', 'voiceSpeed', 'voicePitch', 'youtubeDescription',
+          'youtubeTags', 'scenes', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidVideoProject(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(projectId) &&
+        isValidVideoProject(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'script', 'aspectRatio', 'visualStyle',
+            'avatarId', 'avatarLayout', 'voiceName', 'voiceEngine',
+            'voiceEmotion', 'voiceSpeed', 'voicePitch', 'youtubeDescription',
+            'youtubeTags', 'scenes', 'status', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isOwner(userId) && isValidId(projectId);
+    }
+  }
+}

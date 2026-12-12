@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">CineGuion</string>
+    <string name="auth_tagline">Estudio de Video YouTube con IA</string>
+    <string name="auth_headline">Convierte tu guión en videos con voz y avatares</string>
+    <string name="auth_subtitle">Escenas generadas por IA, narración expresiva con control de tono y velocidad, y director de voz en vivo.</string>
+    <string name="auth_sign_in_google">Continuar con Google</string>
+    <string name="nav_studio">Estudio</string>
+    <string name="nav_director">Director IA</string>
+    <string name="nav_projects">Proyectos</string>
+    <string name="cd_app_logo">Logotipo de CineGuion</string>
+    <string name="cd_avatar_preview">Vista previa del avatar presentador</string>
+    <string name="cd_play_pause">Reproducir o pausar video</string>
+    <string name="cd_export_video">Exportar video en formato MP4</string>
+    <string name="cd_share_video">Compartir video exportado</string>
+    <string name="cd_live_mic">Iniciar o detener conversación de voz en vivo</string>
+    <string name="cd_sign_out">Cerrar sesión</string>
+    <string name="cd_delete_project">Eliminar proyecto</string>
+    <string name="cd_back">Volver</string>
+</resources>

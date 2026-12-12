@@ -1,0 +1,6 @@
+{
+  "name": "CineGuion",
+  "description": "Genera videos para YouTube desde tu guión con narración de voz IA, avatares animados y director de voz en vivo.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

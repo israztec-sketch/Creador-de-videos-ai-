@@ -1,0 +1,113 @@
+{
+  "entities": {
+    "VideoProject": {
+      "title": "VideoProject",
+      "description": "A user-authored YouTube video production project with script, voice narration settings, avatar configuration, and AI-generated storyboard scenes.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Authentication UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Video project title (1-140 chars)."
+        },
+        "script": {
+          "type": "string",
+          "description": "Source YouTube narration script authored by the user (1-10000 chars)."
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": ["LANDSCAPE_16_9", "PORTRAIT_9_16"],
+          "description": "Output video format for YouTube 16:9 or YouTube Shorts 9:16."
+        },
+        "visualStyle": {
+          "type": "string",
+          "description": "Art direction style for generated scene visuals."
+        },
+        "avatarId": {
+          "type": "string",
+          "description": "Selected preset or custom avatar identifier."
+        },
+        "avatarLayout": {
+          "type": "string",
+          "enum": ["PIP_CORNER", "SPLIT_SCREEN", "HOST_FOCUS", "HIDDEN"],
+          "description": "On-screen placement of the talking presenter avatar."
+        },
+        "voiceName": {
+          "type": "string",
+          "description": "Selected studio voice name (e.g., Kore, Puck, Charon, Aoede, Fenrir, Leda, Orus, Zephyr)."
+        },
+        "voiceEngine": {
+          "type": "string",
+          "enum": ["GEMINI_AI", "DEVICE_TTS"],
+          "description": "Selected speech synthesis engine."
+        },
+        "voiceEmotion": {
+          "type": "string",
+          "description": "Expressive narration emotion/style."
+        },
+        "voiceSpeed": {
+          "type": "number",
+          "description": "Narration playback speed multiplier (0.5 to 2.0)."
+        },
+        "voicePitch": {
+          "type": "number",
+          "description": "Narration pitch multiplier (0.5 to 2.0)."
+        },
+        "youtubeDescription": {
+          "type": "string",
+          "description": "Optional AI-generated YouTube video description."
+        },
+        "youtubeTags": {
+          "type": "array",
+          "description": "Optional bounded list of up to 15 YouTube SEO tags."
+        },
+        "scenes": {
+          "type": "array",
+          "description": "Bounded list of up to 20 storyboard scene objects."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["DRAFT", "GENERATING", "READY"],
+          "description": "Current production state of the video project."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "script",
+        "aspectRatio",
+        "visualStyle",
+        "avatarId",
+        "avatarLayout",
+        "voiceName",
+        "voiceEngine",
+        "voiceEmotion",
+        "voiceSpeed",
+        "voicePitch",
+        "scenes",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/VideoProject" },
+      "description": "Per-user YouTube video projects isolated by owner UID."
+    }
+  }
+}
